@@ -18,7 +18,7 @@ namespace NotificationsAPI.Infrastructure.RabbitMQ
         private readonly IEventHandler<TEvent> _eventHandler;
         private readonly RabbitMQSettings _settings;
 
-        public RabbitMQConsumer( RabbitMQSettings settings, string queueName, IEventHandler<TEvent> eventHandler)
+        public RabbitMQConsumer(RabbitMQSettings settings, string queueName, IEventHandler<TEvent> eventHandler)
         {
             _settings = settings;
             _queueName = queueName;
