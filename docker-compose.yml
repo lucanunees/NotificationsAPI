@@ -1,18 +1,15 @@
 version: "3.8"
 
 services:
-  sql-server:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: sql-server
-    environment:
-      SA_PASSWORD: "OcP2020123"
-      ACCEPT_EULA: "Y"
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
     ports:
-      - "1433:1433"
+      - "27017:27017"
     volumes:
-      - sqlserver-data:/var/opt/mssql
+      - mongodb-data:/data/db
     healthcheck:
-      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "OcP2020123" -C -Q "SELECT 1" || exit 1
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
       interval: 10s
       timeout: 5s
       retries: 10
@@ -45,13 +42,14 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
-      ConnectionStrings__ConnectionString: "Server=sql-server,1433;Database=fcg_notifications_db;User Id=sa;Password=OcP2020123;TrustServerCertificate=True"
+      MONGO_CONNECTION_STRING: "mongodb://mongodb:27017"
+      MONGO_DB: "notifications"
       RabbitMQ__HostName: "rabbitmq"
       RabbitMQ__Port: "5672"
       RabbitMQ__UserName: "guest"
       RabbitMQ__Password: "guest"
     depends_on:
-      sql-server:
+      mongodb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -59,7 +57,7 @@ services:
       - notifications-network
 
 volumes:
-  sqlserver-data:
+  mongodb-data:
 
 networks:
   notifications-network:
