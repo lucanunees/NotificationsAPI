@@ -1,0 +1,56 @@
+version: "3.8"
+
+# Uso:
+#   docker compose -f docker-compose.localstack.yml up -d
+#
+# Variáveis necessárias (crie um arquivo .env.localstack):
+#   LOCALSTACK_AUTH_TOKEN=<seu_token>
+
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - SERVICES=sqs,lambda
+      - DEFAULT_REGION=us-east-1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      # Garante que a Lambda (container) acessa o MongoDB pela rede abaixo
+      - LAMBDA_DOCKER_NETWORK=localstack-net
+      - LAMBDA_DOCKER_FLAGS=--network localstack-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test: curl -sf http://localhost:4566/_localstack/health | grep '"sqs"'
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - localstack-net
+
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - localstack-net
+
+volumes:
+  localstack-data:
+  mongodb-data:
+
+networks:
+  localstack-net:
+    name: localstack-net
+    driver: bridge
