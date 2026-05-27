@@ -4,5 +4,6 @@
     <Project Path="src/NotificationsAPI.Domain/NotificationsAPI.Domain.csproj" />
     <Project Path="src/NotificationsAPI.Infrastructure/NotificationsAPI.Infrastructure.csproj" />
     <Project Path="src/NotificationsAPI/NotificationsAPI.csproj" />
+    <Project Path="src/NotificationsLambda/NotificationsLambda.csproj" />
   </Folder>
 </Solution>
