@@ -11,10 +11,14 @@ spec:
     metadata:
       labels:
         app: notificationapi
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "80"
+        prometheus.io/path: "/metrics"
     spec:
       containers:
       - name: notification-api
-        image: davidjmarinho/notification-api:v1
+        image: davidjmarinho/notification-api:v2
         ports:
         - containerPort: 80
         env:
@@ -31,4 +35,14 @@ spec:
           valueFrom:
             secretKeyRef:
               name: rabbitmq-secret
+              key: password
+        # Redis Cache
+        - name: REDIS_HOST
+          value: redis
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-secret
               key: password
